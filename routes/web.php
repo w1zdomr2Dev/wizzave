@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\CompletedController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
@@ -38,5 +38,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('settings');
     Route::patch('/settings', [SettingsController::class, 'update'])
         ->name('settings.update');
+    Route::get('/completed', [CompletedController::class, 'index'])
+        ->name('completed');
 
 });

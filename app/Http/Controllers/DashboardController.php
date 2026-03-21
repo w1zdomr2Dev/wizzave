@@ -6,6 +6,7 @@ use App\Models\Goal;
 use App\Models\SavingsLog;
 use Illuminate\View\View;
 
+
 class DashboardController extends Controller
 {
     public function index(): View

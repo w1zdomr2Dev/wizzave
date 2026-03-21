@@ -20,30 +20,37 @@ class GoalController extends Controller
     }
 
     public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'title'           => 'required|string|max:255',
-            'description'     => 'nullable|string|max:500',
-            'target_amount'   => 'required|numeric|min:1',
-            'starting_amount' => 'nullable|numeric|min:0|lt:target_amount',
-            'category'        => 'required|in:Travel,Gadget,Emergency,Education,Health,Other',
-            'priority'        => 'required|in:Low,Medium,High',
-            'target_date'     => 'required|date|after:today',
-        ]);
+{
+    $validated = $request->validate([
+        'title'           => 'required|string|max:255',
+        'description'     => 'nullable|string|max:500',
+        'image'           => 'nullable|image|max:2048',
+        'target_amount'   => 'required|numeric|min:1',
+        'starting_amount' => 'nullable|numeric|min:0|lt:target_amount',
+        'category'        => 'required|in:Travel,Gadget,Emergency,Education,Health,Other',
+        'priority'        => 'required|in:Low,Medium,High',
+        'target_date'     => 'required|date|after:today',
+    ]);
 
-        $validated['user_id']      = auth()->id();
-        $validated['saved_amount'] = $validated['starting_amount'] ?? 0;
+    $validated['user_id']      = auth()->id();
+    $validated['saved_amount'] = $validated['starting_amount'] ?? 0;
 
-        $goal = Goal::create($validated);
-
-        auth()->user()->activityLogs()->create([
-            'action' => 'Created goal: ' . $goal->title,
-        ]);
-
-        return redirect()
-            ->route('goals.index')
-            ->with('success', 'Goal created successfully.');
+    // Handle image upload
+    if ($request->hasFile('image')) {
+        $validated['image'] = $request->file('image')
+            ->store('goals', 'public');
     }
+
+    $goal = Goal::create($validated);
+
+    auth()->user()->activityLogs()->create([
+        'action' => 'Created goal: ' . $goal->title,
+    ]);
+
+    return redirect()
+        ->route('goals.index')
+        ->with('success', 'Goal created successfully.');
+}
 
     public function update(Request $request, Goal $goal): RedirectResponse
     {
